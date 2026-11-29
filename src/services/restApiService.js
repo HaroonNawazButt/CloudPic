@@ -97,3 +97,16 @@ export async function getPhotoViewUrl(s3Key) {
 
   return result.viewUrl
 }
+
+
+// Delete an image from the authenticated user's S3 folder.
+export async function deletePhotoFromS3(s3Key) {
+  if (!s3Key) {
+    throw new Error('S3 object key is required.')
+  }
+
+  return authenticatedRequest('/photos/delete', {
+    method: 'DELETE',
+    body: JSON.stringify({ s3Key }),
+  })
+}
