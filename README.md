@@ -1,36 +1,76 @@
-# CloudPic
+# CloudPic — Serverless Photo Gallery
 
-A serverless photo gallery application built with React and AWS. CloudPic allows authenticated users to upload, view, and manage their personal photo collections.
+CloudPic is a serverless photo gallery application built with React and AWS. It allows authenticated users to securely upload, view, rename, and delete their personal photo collections.
+
+The application uses AWS managed services for authentication, storage, APIs, and deployment.
+
+## Live Application
+
+**Live URL:** https://main.d32p8oo9kcjjnd.amplifyapp.com
+
+**GitHub Repository:** https://github.com/HaroonNawazButt/CloudPic
 
 ## Features
 
 - Google authentication using Amazon Cognito
-- User management with Cognito groups
-- Secure, private image storage using Amazon S3
+- User management through Cognito User Pools and Groups
+- Automatic assignment of new users to the default Users group
+- Secure image uploads to private Amazon S3 storage
+- View, rename, and delete photos
 - Photo metadata management using Amazon DynamoDB
 - GraphQL API using AWS AppSync
 - REST API using Amazon API Gateway and AWS Lambda
-- User-specific photo access
+- User-specific photo access and authorization
+- Temporary presigned URLs for secure image access
 - Responsive dark-themed interface
+- Automated frontend deployment through AWS Amplify Hosting
 
 ## Technology Stack
 
 ### Frontend
+
 - React
 - Vite
 - Tailwind CSS
 - React Router
-- AWS Amplify JavaScript libraries
+- AWS Amplify JavaScript Libraries
 
-### AWS Services
-- Amazon Cognito — Authentication and user groups
-- AWS Lambda — Serverless backend functions
-- Amazon API Gateway — REST API
-- AWS AppSync — GraphQL API
-- Amazon DynamoDB — Photo metadata
-- Amazon S3 — Image storage
-- Amazon CloudWatch — Logging and monitoring
-- AWS Amplify Hosting — Frontend deployment (planned)
+### Backend and AWS Services
+
+| AWS Service         | Purpose                                  |
+| ------------------- | ---------------------------------------- |
+| Amazon Cognito      | User authentication and group management |
+| AWS Lambda          | Serverless backend functions             |
+| Amazon API Gateway  | Authenticated REST API                   |
+| AWS AppSync         | Authenticated GraphQL API                |
+| Amazon DynamoDB     | Photo metadata storage                   |
+| Amazon S3           | Private image storage                    |
+| Amazon CloudWatch   | Lambda logging and monitoring            |
+| AWS Amplify Hosting | Frontend hosting and deployment          |
+
+### Development and DevOps
+
+- Git and GitHub
+- GitHub Actions
+- ESLint
+- Prettier
+- Gitleaks
+- CodeQL
+- Snyk
+
+## Application Architecture
+
+CloudPic uses a serverless architecture in which the frontend communicates directly with AWS managed services.
+
+1. Users authenticate through Google using Amazon Cognito.
+2. Cognito manages user identities and group membership.
+3. The frontend communicates with API Gateway and AWS AppSync using authenticated requests.
+4. API Gateway invokes Lambda functions to generate temporary presigned S3 URLs.
+5. Images are uploaded directly to the private S3 bucket.
+6. AppSync communicates with DynamoDB to store and retrieve photo metadata.
+7. The gallery retrieves metadata and obtains temporary URLs to display images.
+8. Lambda execution logs are available through Amazon CloudWatch.
+9. AWS Amplify Hosting serves the frontend application from the GitHub main branch.
 
 ## Project Structure
 
@@ -50,7 +90,11 @@ CloudPic/
 │   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx
+├── .github/
+│   └── workflows/
 ├── .gitignore
+├── .prettierignore
+├── .prettierrc.json
 ├── eslint.config.js
 ├── index.html
 ├── package.json
@@ -60,32 +104,50 @@ CloudPic/
 
 ## Run Locally
 
-Clone the repository:
+### Prerequisites
+
+- Node.js
+- npm
+- Git
+
+### Clone the Repository
 
 ```bash
 git clone https://github.com/HaroonNawazButt/CloudPic.git
 cd CloudPic
 ```
 
-Install dependencies:
+### Install Dependencies
 
 ```bash
 npm install
 ```
 
-Start the development server:
+### Start the Development Server
 
 ```bash
 npm run dev
 ```
 
-Run linting:
+### Run ESLint
 
 ```bash
 npm run lint
 ```
 
-Create a production build:
+### Check Code Formatting
+
+```bash
+npm run format:check
+```
+
+### Format Source Files
+
+```bash
+npm run format
+```
+
+### Create a Production Build
 
 ```bash
 npm run build
@@ -93,28 +155,57 @@ npm run build
 
 ## Backend Dependencies
 
-The Lambda backend source is located in `backend/photo-api/`.
+The Lambda backend source code is located in `backend/photo-api/`.
 
-Install its dependencies from that directory:
+Install its dependencies:
 
 ```bash
 cd backend/photo-api
 npm install
 ```
 
+The backend is deployed separately as an AWS Lambda function. AWS Amplify Hosting handles the frontend deployment.
+
 ## Security
 
+- Amazon S3 Block Public Access is enabled.
 - Images are stored in a private S3 bucket.
-- S3 public access is blocked.
-- Authenticated users access their own photos.
+- Authenticated API routes use Cognito JWT authorization.
+- AppSync photo operations use Cognito User Pool authentication.
+- Photo metadata access is restricted to the authenticated user's identity.
 - Temporary presigned URLs are used for image uploads and viewing.
-- AWS credentials and other secrets must not be committed to the repository.
+- Lambda execution permissions follow scoped IAM policies.
+- AWS credentials, API secrets, and other sensitive information must never be committed to the repository.
+
+## CI/CD and Code Quality
+
+GitHub Actions is being configured to automatically execute the following checks on pushes and Pull Requests:
+
+1. ESLint — JavaScript code linting.
+2. Prettier — Code formatting verification.
+3. Gitleaks — Secret detection.
+4. CodeQL — Static application security analysis.
+5. Snyk — Dependency vulnerability scanning.
+
+AWS Amplify Hosting is connected to the GitHub repository and automatically builds and deploys changes pushed to the `main` branch.
 
 ## Project Status
 
-Frontend authentication, photo uploads, gallery retrieval, S3 storage, DynamoDB metadata, REST API, and GraphQL API have been implemented and tested.
-
-Rename and delete functionality, GitHub Actions CI checks, Amplify Hosting deployment, and final monitoring verification are pending.
+| Component                          | Status      |
+| ---------------------------------- | ----------- |
+| React frontend                     | Completed   |
+| Google authentication              | Completed   |
+| Cognito user groups                | Completed   |
+| Post Confirmation Lambda           | Completed   |
+| Private S3 storage                 | Completed   |
+| DynamoDB metadata storage          | Completed   |
+| AppSync GraphQL API                | Completed   |
+| API Gateway REST API               | Completed   |
+| Photo upload and viewing           | Completed   |
+| Photo rename and deletion          | Completed   |
+| AWS Amplify deployment             | Completed   |
+| GitHub Actions security checks     | In progress |
+| CloudWatch monitoring verification | Pending     |
 
 ---
 

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { getCurrentUser, fetchAuthSession } from 'aws-amplify/auth'
 import { Hub } from 'aws-amplify/utils'
