@@ -18,8 +18,15 @@ Amplify.configure({
         oauth: {
           domain: 'ap-south-1twlxe3mju.auth.ap-south-1.amazoncognito.com',
           scopes: ['openid', 'email', 'profile'],
-          redirectSignIn: ['http://localhost:5173/'],
-          redirectSignOut: ['http://localhost:5173/login'],
+          redirectSignIn: [
+  'http://localhost:5173/',
+  'https://main.d32p8oo9kcjjnd.amplifyapp.com/',
+],
+
+redirectSignOut: [
+  'http://localhost:5173/login',
+  'https://main.d32p8oo9kcjjnd.amplifyapp.com/login',
+],
           responseType: 'code',
         },
       },
