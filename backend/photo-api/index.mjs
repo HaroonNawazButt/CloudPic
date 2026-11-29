@@ -4,6 +4,7 @@ import {
   S3Client,
   PutObjectCommand,
   GetObjectCommand,
+  DeleteObjectCommand,
 } from '@aws-sdk/client-s3'
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner'
 
@@ -19,7 +20,7 @@ const response = (statusCode, body) => ({
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Headers': 'authorization,content-type',
-    'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
+    'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS',
   },
   body: JSON.stringify(body),
 })
@@ -93,7 +94,9 @@ export const handler = async (event) => {
       const s3Key = event.queryStringParameters?.key
 
       if (!s3Key) {
-        return response(400, { message: 'The key query parameter is required.' })
+        return response(400, {
+          message: 'The key query parameter is required.',
+        })
       }
 
       // Users can only access images stored under their own folder.
@@ -114,6 +117,37 @@ export const handler = async (event) => {
         message: 'Viewing URL generated successfully.',
         viewUrl,
         expiresIn: 300,
+      })
+    }
+
+    // Delete an image from the authenticated user's S3 folder.
+    if (method === 'DELETE' && path === '/photos/delete') {
+      const body = JSON.parse(event.body || '{}')
+      const { s3Key } = body
+
+      if (typeof s3Key !== 'string' || !s3Key.trim()) {
+        return response(400, { message: 'A valid S3 key is required.' })
+      }
+
+      // Users can only delete images from their own folder.
+      if (!s3Key.startsWith(`users/${userId}/`)) {
+        return response(403, {
+          message: 'You cannot delete another user’s image.',
+        })
+      }
+
+      const command = new DeleteObjectCommand({
+        Bucket: BUCKET_NAME,
+        Key: s3Key,
+      })
+
+      await s3.send(command)
+
+      console.log(`Successfully deleted S3 object: ${s3Key}`)
+
+      return response(200, {
+        message: 'Photo deleted successfully from S3.',
+        s3Key,
       })
     }
 

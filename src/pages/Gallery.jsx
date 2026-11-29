@@ -4,12 +4,23 @@ import { fetchAuthSession } from 'aws-amplify/auth'
 
 import Button from '../components/Button'
 import LogoutButton from '../components/LogoutButton'
-import { createPhoto, listMyPhotos } from '../services/photoService'
+
+
 import {
+  createPhoto,
+  listMyPhotos,
+  renamePhoto,
+  deletePhotoMetadata,
+} from '../services/photoService'
+
+
+import {
+  deletePhotoFromS3,
   getPhotoViewUrl,
   getUploadUrl,
   uploadFileToS3,
 } from '../services/restApiService'
+
 
 function Gallery() {
   const [photos, setPhotos] = useState([])
@@ -22,6 +33,105 @@ function Gallery() {
   const [uploadMessage, setUploadMessage] = useState('')
   const [uploadError, setUploadError] = useState('')
 
+  const [editingPhotoId, setEditingPhotoId] = useState(null)
+const [newFileName, setNewFileName] = useState('')
+const [renaming, setRenaming] = useState(false)
+const [renameError, setRenameError] = useState('')
+
+
+const [deletingPhotoId, setDeletingPhotoId] = useState(null)
+const [deleteError, setDeleteError] = useState('')
+
+function handleStartRename(photo) {
+  setEditingPhotoId(photo.photoId)
+  setNewFileName(photo.fileName)
+  setRenameError('')
+}
+
+function handleCancelRename() {
+  setEditingPhotoId(null)
+  setNewFileName('')
+  setRenameError('')
+}
+
+async function handleRename(photoId) {
+  const trimmedName = newFileName.trim()
+
+  if (!trimmedName) {
+    setRenameError('Filename cannot be empty.')
+    return
+  }
+
+  if (trimmedName.length > 255) {
+    setRenameError('Filename cannot exceed 255 characters.')
+    return
+  }
+
+  setRenaming(true)
+  setRenameError('')
+
+  try {
+    await renamePhoto(photoId, trimmedName)
+
+    setPhotos((currentPhotos) =>
+      currentPhotos.map((photo) =>
+        photo.photoId === photoId
+          ? { ...photo, fileName: trimmedName }
+          : photo,
+      ),
+    )
+
+    handleCancelRename()
+  } catch (error) {
+    console.error('Photo rename failed:', error)
+    setRenameError(
+      error.errors?.[0]?.message ||
+        error.message ||
+        'Unable to rename photo. Please try again.',
+    )
+  } finally {
+    setRenaming(false)
+  }
+}
+
+
+
+
+async function handleDeletePhoto(photo) {
+  const confirmed = window.confirm(
+    `Are you sure you want to permanently delete "${photo.fileName}"?`,
+  )
+
+  if (!confirmed) return
+
+  setDeletingPhotoId(photo.photoId)
+  setDeleteError('')
+
+  try {
+    // First, delete the actual image from Amazon S3.
+    await deletePhotoFromS3(photo.s3Key)
+
+    // Then, delete its metadata from DynamoDB through AppSync.
+    await deletePhotoMetadata(photo.photoId)
+
+    // Remove the deleted photo from the current gallery.
+    setPhotos((currentPhotos) =>
+      currentPhotos.filter(
+        (currentPhoto) => currentPhoto.photoId !== photo.photoId,
+      ),
+    )
+  } catch (error) {
+    console.error('Photo deletion failed:', error)
+
+    setDeleteError(
+      error.errors?.[0]?.message ||
+        error.message ||
+        'Unable to delete photo. Please try again.',
+    )
+  } finally {
+    setDeletingPhotoId(null)
+  }
+}
   const loadGallery = useCallback(async () => {
     try {
       const session = await fetchAuthSession()
@@ -343,15 +453,82 @@ function Gallery() {
                       className="h-56 w-full object-cover transition duration-300 group-hover:scale-[1.03]"
                     />
                   </div>
+
+                  {deleteError && (
+  <p role="alert" className="mb-4 text-sm text-red-400">
+    {deleteError}
+  </p>
+)}
+                  
                   <div className="p-4">
-                    <h3 className="truncate font-semibold" title={photo.fileName}>
-                      {photo.fileName}
-                    </h3>
-                    <p className="mt-1 text-sm text-slate-400">
-                      Uploaded{' '}
-                      {new Date(photo.uploadedAt).toLocaleDateString()}
-                    </p>
-                  </div>
+  {editingPhotoId === photo.photoId ? (
+    <div className="space-y-3">
+      <input
+        type="text"
+        value={newFileName}
+        onChange={(event) => setNewFileName(event.target.value)}
+        maxLength={255}
+        disabled={renaming}
+        autoFocus
+        className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white outline-none focus:border-blue-500"
+        aria-label="New photo filename"
+      />
+
+      {renameError && (
+        <p role="alert" className="text-sm text-red-400">
+          {renameError}
+        </p>
+      )}
+
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => handleRename(photo.photoId)}
+          disabled={renaming}
+          className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium hover:bg-blue-500 disabled:opacity-50"
+        >
+          {renaming ? 'Saving...' : 'Save'}
+        </button>
+
+        <button
+          type="button"
+          onClick={handleCancelRename}
+          disabled={renaming}
+          className="rounded-lg bg-slate-800 px-3 py-2 text-sm font-medium hover:bg-slate-700 disabled:opacity-50"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  ) : (
+    <>
+      <h3 className="truncate font-semibold" title={photo.fileName}>
+        {photo.fileName}
+      </h3>
+
+      <p className="mt-1 text-sm text-slate-400">
+        Uploaded {new Date(photo.uploadedAt).toLocaleDateString()}
+      </p>
+
+      <button
+        type="button"
+        onClick={() => handleStartRename(photo)}
+        className="mt-4 rounded-lg border border-slate-700 px-3 py-2 text-sm font-medium text-slate-300 transition hover:border-blue-500 hover:text-blue-400"
+      >
+        Rename
+      </button>
+
+      <button
+  type="button"
+  onClick={() => handleDeletePhoto(photo)}
+  disabled={deletingPhotoId === photo.photoId}
+  className="mt-3 w-full rounded-lg border border-red-500/30 px-3 py-2 text-sm font-medium text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
+>
+  {deletingPhotoId === photo.photoId ? 'Deleting...' : 'Delete'}
+</button>
+    </>
+  )}
+</div>
                 </article>
               ))}
             </div>

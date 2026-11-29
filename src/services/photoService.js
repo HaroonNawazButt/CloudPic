@@ -44,6 +44,18 @@ const DELETE_PHOTO = /* GraphQL */ `
     }
   }
 `
+const RENAME_PHOTO = /* GraphQL */ `
+  mutation RenamePhoto($photoId: ID!, $fileName: String!) {
+    renamePhoto(photoId: $photoId, fileName: $fileName) {
+      photoId
+      userId
+      fileName
+      s3Key
+      contentType
+      uploadedAt
+    }
+  }
+`
 
 // Retrieve photos
 export async function listMyPhotos(limit = 20, nextToken = null) {
@@ -109,19 +121,38 @@ export async function createPhoto({ photoId, fileName, s3Key, contentType }) {
 }
 
 
-// Delete a test photo record
-export async function deleteTestPhoto(photoId) {
+// Delete a photo's metadata from DynamoDB through AppSync.
+export async function deletePhotoMetadata(photoId) {
+  if (!photoId) {
+    throw new Error('Photo ID is required.')
+  }
+
   try {
     const response = await client.graphql({
       query: DELETE_PHOTO,
-      variables: {
-        photoId,
-      },
+      variables: { photoId },
     })
 
     return response.data.deletePhoto
   } catch (error) {
-    console.error('Unable to delete test photo:', error)
+    console.error('Unable to delete photo metadata:', error)
+    throw error
+  }
+}
+
+export async function renamePhoto(photoId, fileName) {
+  try {
+    const response = await client.graphql({
+      query: RENAME_PHOTO,
+      variables: {
+        photoId,
+        fileName,
+      },
+    })
+
+    return response.data.renamePhoto
+  } catch (error) {
+    console.error('Unable to rename photo:', error)
     throw error
   }
 }
