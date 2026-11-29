@@ -11,27 +11,27 @@ function Login() {
 
   const navigate = useNavigate()
 
-async function handleGoogleSignIn() {
-  try {
-    setLoading(true)
-    setError('')
-
-    // Check whether a Cognito session already exists.
+  async function handleGoogleSignIn() {
     try {
-      await getCurrentUser()
-      navigate('/', { replace: true })
-      return
-    } catch {
-      // No authenticated session: continue with Google sign-in.
-    }
+      setLoading(true)
+      setError('')
 
-    await signInWithRedirect({ provider: 'Google' })
-  } catch (err) {
-    console.error('Google sign-in error:', err)
-    setLoading(false)
-    setError('Unable to connect to Google. Please try again.')
+      // Check whether a Cognito session already exists.
+      try {
+        await getCurrentUser()
+        navigate('/', { replace: true })
+        return
+      } catch {
+        // No authenticated session: continue with Google sign-in.
+      }
+
+      await signInWithRedirect({ provider: 'Google' })
+    } catch (err) {
+      console.error('Google sign-in error:', err)
+      setLoading(false)
+      setError('Unable to connect to Google. Please try again.')
+    }
   }
-}
 
   if (authLoading) {
     return (
@@ -60,9 +60,7 @@ async function handleGoogleSignIn() {
           </p>
         </div>
 
-        <h2 className="mb-2 text-xl font-semibold text-white">
-          Welcome back
-        </h2>
+        <h2 className="mb-2 text-xl font-semibold text-white">Welcome back</h2>
 
         <p className="mb-6 text-sm text-slate-400">
           Sign in to access your personal photo gallery.

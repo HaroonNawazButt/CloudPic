@@ -1,8 +1,6 @@
-
 import { fetchAuthSession } from 'aws-amplify/auth'
 
-const API_URL =
-  'https://brc6iyfyai.execute-api.ap-south-1.amazonaws.com'
+const API_URL = 'https://brc6iyfyai.execute-api.ap-south-1.amazonaws.com'
 
 // Retrieve the authenticated user's Cognito ID token.
 async function getAuthToken() {
@@ -23,9 +21,7 @@ async function authenticatedRequest(path, options = {}) {
   const response = await fetch(`${API_URL}${path}`, {
     ...options,
     headers: {
-      ...(options.body
-        ? { 'Content-Type': 'application/json' }
-        : {}),
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
       ...options.headers,
       Authorization: `Bearer ${idToken}`,
     },
@@ -74,9 +70,7 @@ export async function uploadFileToS3(uploadUrl, file) {
   })
 
   if (!response.ok) {
-    throw new Error(
-      `S3 upload failed with status ${response.status}.`,
-    )
+    throw new Error(`S3 upload failed with status ${response.status}.`)
   }
 
   return true
@@ -97,7 +91,6 @@ export async function getPhotoViewUrl(s3Key) {
 
   return result.viewUrl
 }
-
 
 // Delete an image from the authenticated user's S3 folder.
 export async function deletePhotoFromS3(s3Key) {

@@ -1,4 +1,3 @@
-
 import 'aws-amplify/auth/enable-oauth-listener'
 
 import { StrictMode } from 'react'
@@ -19,21 +18,21 @@ Amplify.configure({
           domain: 'ap-south-1twlxe3mju.auth.ap-south-1.amazoncognito.com',
           scopes: ['openid', 'email', 'profile'],
           redirectSignIn: [
-  'http://localhost:5173/',
-  'https://main.d32p8oo9kcjjnd.amplifyapp.com/',
-],
+            'http://localhost:5173/',
+            'https://main.d32p8oo9kcjjnd.amplifyapp.com/',
+          ],
 
-redirectSignOut: [
-  'http://localhost:5173/login',
-  'https://main.d32p8oo9kcjjnd.amplifyapp.com/login',
-],
+          redirectSignOut: [
+            'http://localhost:5173/login',
+            'https://main.d32p8oo9kcjjnd.amplifyapp.com/login',
+          ],
           responseType: 'code',
         },
       },
     },
   },
 
-   API: {
+  API: {
     GraphQL: {
       endpoint:
         'https://ac36b2v7lfgmfk5b5ctt3egn6e.appsync-api.ap-south-1.amazonaws.com/graphql',
@@ -42,7 +41,6 @@ redirectSignOut: [
     },
   },
 })
-
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

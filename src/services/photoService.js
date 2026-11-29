@@ -1,4 +1,3 @@
-
 import { generateClient } from 'aws-amplify/api'
 
 const client = generateClient()
@@ -97,8 +96,6 @@ export async function createTestPhoto() {
   }
 }
 
-
-
 export async function createPhoto({ photoId, fileName, s3Key, contentType }) {
   try {
     const response = await client.graphql({
@@ -119,7 +116,6 @@ export async function createPhoto({ photoId, fileName, s3Key, contentType }) {
     throw error
   }
 }
-
 
 // Delete a photo's metadata from DynamoDB through AppSync.
 export async function deletePhotoMetadata(photoId) {

@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Button from '../components/Button'
@@ -60,9 +59,7 @@ function ProfileForm({ user }) {
       <main className="mx-auto max-w-3xl px-6 py-12">
         <h2 className="mb-2 text-3xl font-bold">My Profile</h2>
 
-        <p className="mb-8 text-slate-400">
-          Manage your account information.
-        </p>
+        <p className="mb-8 text-slate-400">Manage your account information.</p>
 
         <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8">
           <div className="mb-8 flex items-center gap-5">
